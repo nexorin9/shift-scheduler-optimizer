@@ -1,0 +1,6 @@
+ortools>=9.10
+click>=8.0
+rich>=13.0
+pyyaml>=6.0
+pytest>=8.0
+jinja2>=3.0

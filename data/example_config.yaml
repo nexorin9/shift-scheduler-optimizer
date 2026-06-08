@@ -1,0 +1,304 @@
+# ============================================================
+# 科室轮班公平感优化器 - 示例配置文件
+# ============================================================
+# 本配置文件用于演示完整的排班优化配置
+# 包含：10名员工、3个科室、4种班次、硬约束和软约束示例
+# ============================================================
+
+# 排班周期开始日期（YYYY-MM-DD格式）
+period_start: '2026-06-08'
+
+# 排班周期结束日期（YYYY-MM-DD格式）
+period_end: '2026-06-21'
+
+# ----------------------------------------------------------
+# 员工列表
+# ----------------------------------------------------------
+# 每个员工包含：
+#   - id: 员工唯一标识（格式：EMPXXX）
+#   - name: 员工姓名
+#   - department: 科室（内科/外科/儿科/妇产科/急诊科/ICU/手术室/门诊）
+#   - qualifications: 资质列表（N0-N4为基础护理资质，ICU/手术室/急诊/儿科为专项资质）
+#   - preferred_shifts: 偏好班次（可选，day=白班, night=夜班, second=副班, off=休息）
+#   - max_shifts_per_period: 周期内最大班次数
+#   - unavailable_dates: 不可用日期列表（格式：YYYY-MM-DD，可选）
+# ----------------------------------------------------------
+employees:
+  # ========== 内科（4名护士）==========
+  - id: EMP001
+    name: 张伟
+    department: 内科
+    qualifications:
+      - N1
+      - N2
+      - ICU资质
+    preferred_shifts:
+      - day
+    max_shifts_per_period: 10
+    unavailable_dates: []
+
+  - id: EMP002
+    name: 王芳
+    department: 内科
+    qualifications:
+      - N1
+      - N2
+    preferred_shifts:
+      - night
+    max_shifts_per_period: 8
+    unavailable_dates: []
+
+  - id: EMP003
+    name: 李娜
+    department: 内科
+    qualifications:
+      - N0
+      - N1
+    preferred_shifts: []
+    max_shifts_per_period: 10
+    unavailable_dates:
+      - '2026-06-10'
+      - '2026-06-11'
+
+  - id: EMP004
+    name: 赵敏
+    department: 内科
+    qualifications:
+      - N2
+      - N3
+      - 急诊资质
+    preferred_shifts:
+      - day
+      - second
+    max_shifts_per_period: 10
+    unavailable_dates: []
+
+  # ========== 外科（3名护士）==========
+  - id: EMP005
+    name: 钱军
+    department: 外科
+    qualifications:
+      - N1
+      - N2
+      - 手术室资质
+    preferred_shifts:
+      - day
+    max_shifts_per_period: 10
+    unavailable_dates: []
+
+  - id: EMP006
+    name: 孙丽
+    department: 外科
+    qualifications:
+      - N1
+      - N2
+    preferred_shifts: []
+    max_shifts_per_period: 9
+    unavailable_dates: []
+
+  - id: EMP007
+    name: 周杰
+    department: 外科
+    qualifications:
+      - N0
+      - N1
+      - N2
+    preferred_shifts:
+      - night
+    max_shifts_per_period: 10
+    unavailable_dates:
+      - '2026-06-15'
+
+  # ========== 急诊科（3名护士）==========
+  - id: EMP008
+    name: 吴涛
+    department: 急诊科
+    qualifications:
+      - N2
+      - N3
+      - 急诊资质
+      - ICU资质
+    preferred_shifts:
+      - night
+    max_shifts_per_period: 8
+    unavailable_dates: []
+
+  - id: EMP009
+    name: 郑静
+    department: 急诊科
+    qualifications:
+      - N1
+      - N2
+      - 急诊资质
+    preferred_shifts: []
+    max_shifts_per_period: 10
+    unavailable_dates: []
+
+  - id: EMP010
+    name: 王秀英
+    department: 急诊科
+    qualifications:
+      - N3
+      - N4
+      - 急诊资质
+      - 手术室资质
+    preferred_shifts:
+      - day
+    max_shifts_per_period: 7
+    unavailable_dates: []
+
+# ----------------------------------------------------------
+# 班次定义
+# ----------------------------------------------------------
+# 每种班次包含：
+#   - type: 班次类型标识（day=白班, night=夜班, second=副班, off=休息）
+#   - name: 显示名称
+#   - required_qualifications: 必需资质列表（员工必须拥有列表中所有资质才能排此班次）
+#   - duration_hours: 持续时长（小时）
+#   - start_hour: 开始时间（小时，0-23）
+#   - end_hour: 结束时间（小时，0-23，夜班跨天结束时间小于开始时间）
+# ----------------------------------------------------------
+shift_definitions:
+  - type: day
+    name: 白班
+    required_qualifications:
+      - N0
+      - N1
+      - N2
+      - N3
+      - N4
+    duration_hours: 8
+    start_hour: 8
+    end_hour: 17
+
+  - type: night
+    name: 夜班
+    required_qualifications:
+      - N1
+      - N2
+      - N3
+      - N4
+    duration_hours: 12
+    start_hour: 17
+    end_hour: 5
+
+  - type: second
+    name: 副班
+    required_qualifications:
+      - N0
+      - N1
+      - N2
+      - N3
+      - N4
+    duration_hours: 8
+    start_hour: 14
+    end_hour: 22
+
+  - type: 'off'
+    name: 休息
+    required_qualifications: []
+    duration_hours: 0
+    start_hour: 0
+    end_hour: 0
+
+# ----------------------------------------------------------
+# 硬约束（必须满足，不满足则解无效）
+# ----------------------------------------------------------
+# 每条硬约束包含：
+#   - type: 约束类型
+#   - name: 约束名称
+#   - description: 约束描述
+#   - params: 约束参数（根据type不同而不同）
+#
+# 支持的硬约束类型：
+#   - qualification_match: 资质匹配（员工资质必须覆盖班次要求）
+#   - mutual_exclusion: 互斥约束（指定员工对不能排同一班次）
+#   - consecutive_night_limit: 连班限制（限制连续夜班数量）
+#   - max_shifts_per_period: 周期最大班次约束
+#   - daily_min_staff: 每日最少人手
+# ----------------------------------------------------------
+hard_constraints:
+  - type: qualification_match
+    name: 资质匹配约束
+    description: 员工资质必须覆盖班次要求，低资质员工不能排高要求班次
+
+  - type: consecutive_night_limit
+    name: 连班限制
+    description: 同一员工不能连续两天值夜班
+    params:
+      max_consecutive_nights: 1
+
+  - type: max_shifts_per_period
+    name: 最大班次约束
+    description: 单个员工周期内班次数量不能超过其max_shifts_per_period
+    params:
+      enabled: true
+
+  - type: daily_min_staff
+    name: 每日最低人数约束
+    description: 每天每个科室至少需要N名护士在岗
+    params:
+      min_per_department: 1
+
+# ----------------------------------------------------------
+# 软约束（优化目标，允许违反但会惩罚）
+# ----------------------------------------------------------
+# 每条软约束包含：
+#   - type: 约束类型
+#   - name: 约束名称
+#   - description: 约束描述
+#   - weight: 惩罚权重（越大越优先满足）
+#   - params: 约束参数
+#
+# 支持的软约束类型：
+#   - preference: 偏好满足（尽量满足员工班次偏好）
+#   - evenness: 公平性（班次数量尽量均衡）
+#   - rest_adequacy: 休息充分（两个班次之间至少N小时）
+#   - night_evenness: 夜班均衡（夜班数量尽量均衡）
+# ----------------------------------------------------------
+soft_constraints:
+  - type: preference
+    name: 偏好满足
+    description: 尽量满足员工的班次偏好
+    weight: 2.0
+    params:
+      penalty_per_violation: 1.0
+
+  - type: evenness
+    name: 班次公平性
+    description: 同一科室内员工班次数量尽量均衡
+    weight: 3.0
+    params:
+      target_std_dev: 1.0
+
+  - type: rest_adequacy
+    name: 休息充分性
+    description: 两个班次之间至少保持12小时休息
+    weight: 1.5
+    params:
+      min_rest_hours: 12
+
+  - type: night_evenness
+    name: 夜班均衡
+    description: 夜班数量在员工间尽量均衡分配
+    weight: 2.5
+    params:
+      max_night_difference: 2
+
+# ----------------------------------------------------------
+# 求解器配置
+# ----------------------------------------------------------
+# 控制CP-SAT求解器的行为
+# ----------------------------------------------------------
+solver:
+  # 超时时间（秒），超时后尝试降级求解
+  timeout_seconds: 30
+
+  # 最大迭代次数
+  max_iterations: 10000
+
+  # 是否启用降级模式（超时后返回次优解）
+  enable_degraded_mode: true
+
+  # 降级模式超时时间（秒）
+  degraded_timeout_seconds: 10
